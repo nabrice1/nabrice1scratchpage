@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+  <title>Which Star Wars Character Are You?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      position: relative;
+      background-image: url(background.jpg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 0;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      -webkit-text-stroke: 0.5px #FFE81F;
+      color: transparent;
+      font-weight: bold;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 30px;
+    }
+
+    .quiz-section {
+      width: 500px;
+      max-width: 90vw;
+      border: 4px solid #FFE81F;
+      padding: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .quiz-section h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: transparent;
+      -webkit-text-stroke: 0.5px #FFE81F;
+      font-weight: bold;
+      margin-bottom: 8px;
+      margin-top: 0;
+    }
+
+    .quiz-sub {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      color: #FFE81F;
+      margin-bottom: 20px;
+    }
+
+    .progress {
+      color: #FFE81F;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      color: #FFE81F;
+    }
+
+    .quiz-option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid #FFE81F;
+      color: #FFE81F;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .quiz-option-btn:hover {
+      background: #FFE81F;
+      color: #000000;
+    }
+
+    .loading {
+      color: #FFE81F;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-box {
+      border: 1px solid #FFE81F;
+      padding: 16px;
+      margin-top: 16px;
+      color: #FFE81F;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .result-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .restart-btn {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid #FFE81F;
+      color: #FFE81F;
+      padding: 8px 20px;
+      cursor: pointer;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+    }
+
+    .restart-btn:hover {
+      background: #FFE81F;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Which Star Wars Character Are You?</h1>
+
+  <div class="quiz-section">
+    <h3>Character Quiz</h3>
+    <p class="quiz-sub">Answer 5 questions to find out your destiny</p>
+    <div class="progress" id="progress">Question 1 of 5</div>
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+    <div class="loading" id="loading">Consulting the Force...</div>
+    <div class="result-box" id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "When faced with a difficult decision, you...", options: ["Trust your instincts and act immediately", "Consult others and seek wisdom", "Do whatever it takes to protect those you love", "Use logic and strategy above all else"] },
+      { q: "Your greatest strength is...", options: ["Courage and hope", "Intelligence and patience", "Passion and determination", "Loyalty and humor"] },
+      { q: "How do you handle conflict?", options: ["Face it head on with courage", "Try to find a peaceful solution first", "Let anger fuel you — sometimes it's necessary", "Use wit and cunning to outsmart your enemy"] },
+      { q: "What matters most to you?", options: ["Freedom for all", "Order and justice", "Power to protect what you love", "Adventure and excitement"] },
+      { q: "Pick your weapon of choice...", options: ["Lightsaber — elegant and noble", "Blaster — quick and practical", "The Force itself", "My mind and words"] }
+    ];
+
+    let current = 0;
+    let answers = [];
+
+    function loadQuestion() {
+      document.getElementById('progress').textContent = `Question ${current + 1} of ${questions.length}`;
+      document.getElementById('question').textContent = questions[current].q;
+      const opts = document.getElementById('options');
+      opts.innerHTML = '';
+      questions[current].options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i);
+        opts.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(i) {
+      answers.push(questions[current].options[i]);
+      current++;
+      if (current < questions.length) {
+        loadQuestion();
+      } else {
+        getResult();
+      }
+    }
+
+    function getResult() {
+      document.getElementById('options').innerHTML = '';
+      document.getElementById('question').textContent = '';
+      document.getElementById('progress').textContent = '';
+
+      const scores = {
+        'Luke Skywalker': 0, 'Anakin Skywalker': 0, 'Yoda': 0,
+        'Han Solo': 0, 'Obi-Wan Kenobi': 0, 'Rey': 0,
+        'Darth Vader': 0, 'Padme Amidala': 0
+      };
+
+      if (answers[0] === "Trust your instincts and act immediately") { scores['Luke Skywalker'] += 2; scores['Han Solo'] += 2; }
+      if (answers[0] === "Consult others and seek wisdom") { scores['Yoda'] += 2; scores['Obi-Wan Kenobi'] += 2; }
+      if (answers[0] === "Do whatever it takes to protect those you love") { scores['Anakin Skywalker'] += 2; scores['Darth Vader'] += 2; }
+      if (answers[0] === "Use logic and strategy above all else") { scores['Obi-Wan Kenobi'] += 2; scores['Padme Amidala'] += 2; }
+
+      if (answers[1] === "Courage and hope") { scores['Luke Skywalker'] += 2; scores['Rey'] += 2; }
+      if (answers[1] === "Intelligence and patience") { scores['Yoda'] += 2; scores['Obi-Wan Kenobi'] += 2; }
+      if (answers[1] === "Passion and determination") { scores['Anakin Skywalker'] += 2; scores['Rey'] += 1; }
+      if (answers[1] === "Loyalty and humor") { scores['Han Solo'] += 2; }
+
+      if (answers[2] === "Face it head on with courage") { scores['Luke Skywalker'] += 2; scores['Rey'] += 1; }
+      if (answers[2] === "Try to find a peaceful solution first") { scores['Padme Amidala'] += 2; scores['Obi-Wan Kenobi'] += 1; }
+      if (answers[2] === "Let anger fuel you — sometimes it's necessary") { scores['Darth Vader'] += 2; scores['Anakin Skywalker'] += 2; }
+      if (answers[2] === "Use wit and cunning to outsmart your enemy") { scores['Han Solo'] += 2; scores['Obi-Wan Kenobi'] += 1; }
+
+      if (answers[3] === "Freedom for all") { scores['Luke Skywalker'] += 2; scores['Rey'] += 2; }
+      if (answers[3] === "Order and justice") { scores['Padme Amidala'] += 2; scores['Obi-Wan Kenobi'] += 1; }
+      if (answers[3] === "Power to protect what you love") { scores['Anakin Skywalker'] += 2; scores['Darth Vader'] += 1; }
+      if (answers[3] === "Adventure and excitement") { scores['Han Solo'] += 2; scores['Rey'] += 1; }
+
+      if (answers[4] === "Lightsaber — elegant and noble") { scores['Luke Skywalker'] += 1; scores['Obi-Wan Kenobi'] += 2; scores['Yoda'] += 1; }
+      if (answers[4] === "Blaster — quick and practical") { scores['Han Solo'] += 2; scores['Padme Amidala'] += 1; }
+      if (answers[4] === "The Force itself") { scores['Yoda'] += 2; scores['Rey'] += 2; scores['Darth Vader'] += 1; }
+      if (answers[4] === "My mind and words") { scores['Padme Amidala'] += 2; scores['Obi-Wan Kenobi'] += 1; }
+
+      const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+
+      const descriptions = {
+        'Luke Skywalker': "You are a natural hero who leads with heart and hope. Like Luke, you trust your instincts and believe in the good in others — even when the odds are against you. The Force is strong with you, young Skywalker.",
+        'Anakin Skywalker': "You are driven, passionate, and fiercely loyal to those you love. Like Anakin, your greatest strength is also your greatest vulnerability — your emotions run deep and you will stop at nothing to protect what matters most.",
+        'Yoda': "Wise and patient, you are. Like Master Yoda, you seek knowledge before action and understand that true power comes from within. Many look to you for guidance, and rightfully so.",
+        'Han Solo': "You are a fast-talking, quick-thinking rogue who somehow always ends up doing the right thing. Like Han, you pretend not to care — but deep down, you would fly into any battle for the people you love.",
+        'Obi-Wan Kenobi': "Calm, strategic, and deeply principled — you are the Obi-Wan of your group. You believe in doing things the right way and have the wisdom to know when to fight and when to step back.",
+        'Rey': "You are resilient, self-reliant, and full of untapped potential. Like Rey, you came from nothing and found your strength through sheer determination and an unbreakable spirit. Your destiny is still unfolding.",
+        'Darth Vader': "Powerful and intense, you feel everything deeply. Like Vader, your passion can be your greatest asset — or your greatest downfall. The dark side is tempting, but there is still good in you.",
+        'Padme Amidala': "You are intelligent, diplomatic, and fiercely brave. Like Padme, you fight for justice through words and strategy, but when pushed, you are more than capable of standing on the front lines."
+      };
+
+      const resultBox = document.getElementById('result');
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = `
+        <div class="result-name">You are: ${winner}</div>
+        <div>${descriptions[winner]}</div>
+        <button class="restart-btn" onclick="restartQuiz()">Take the quiz again</button>
+      `;
+    }
+
+    function restartQuiz() {
+      current = 0;
+      answers = [];
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('loading').style.display = 'none';
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
